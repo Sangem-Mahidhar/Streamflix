@@ -1,0 +1,42 @@
+services:
+  db:
+    image: mysql:8.4
+    
+    environment:
+      MYSQL_ROOT_PASSWORD: streamflix@123
+      MYSQL_DATABASE: streamflixdb
+    
+    volumes:
+      - streamflix-volume:/var/lib/mysql
+    
+    container_name: streamflix-db-container
+    
+    ports:
+      - "3306:3306"
+    
+    networks:
+      - streamflix-network
+
+  app:
+    image: streamflix:v2
+    
+    container_name: streamflix-app
+    
+    ports:
+     - "1234:8080"
+    
+    networks:
+      - streamflix-network
+    
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=streamflix-db-container;Port=3306;Database=streamflixdb;User=root;Password=streamflix@123;"
+
+networks:
+  streamflix-network:   # its just a compose name(we can use our own name but we need to declare that name in the services)
+    external: true
+    name: streamflix-network   # name of the network
+
+volumes:
+  streamflix-volume:    
+    external: true
+    name: streamflix-volume    # name of the volume

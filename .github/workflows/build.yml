@@ -50,7 +50,7 @@ jobs:
         run: az acr login --name streamflixcr
 
       - name: Tag Docker image
-        run: docker tag streamflix:v1 streamflixcr-fgemabhra8hzdrb8.azurecr.io
+        run: docker tag streamflix:v1 streamflixcr-fgemabhra8hzdrb8.azurecr.io/streamflix:v1
 
       - name: push the image into  ACR
         run: docker push streamflixcr-fgemabhra8hzdrb8.azurecr.io/streamflix:v1

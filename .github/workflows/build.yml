@@ -26,4 +26,4 @@ jobs:
         run: dotnet test  WebApplication1/WebApplication1.slnx # checking whether the actual output matches the expected output.
       
       - name: Docker image build   # building the docker image
-        run: docker build -t streamflix:v1 -f Webapplication1/Webapplication1/Dockerfile Webapplication1/Webapplication1
+        run: docker build -t streamflix:v1 -f WebApplication1/WebApplication1/Dockerfile WebApplication1/WebApplication1

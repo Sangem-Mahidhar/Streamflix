@@ -25,6 +25,11 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Check Azure subscription
+        run: |
+          az account show
+          az acr list --output table
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4   # installs the requested .NET SDK version available on the runner.
         with:

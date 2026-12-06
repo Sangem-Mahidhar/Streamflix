@@ -26,10 +26,10 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
 
-      - name: Check Azure subscription
+      - name: Check Azure subscription and registries
         run: |
-          az account show --output table
-          az acr list --output table
+          az account show --query id -o tsv
+          az acr list --query "[].{Name:name,LoginServer:loginServer,ResourceGroup:resourceGroup}" --output table
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4   # installs the requested .NET SDK version available on the runner.

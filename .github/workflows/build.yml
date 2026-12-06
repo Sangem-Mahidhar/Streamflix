@@ -25,15 +25,6 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Login to ACR
-        run: az acr login --name streamflixcr
-
-      - name: Tag Docker image
-        run: docker tag streamflix:v1 streamflixcr-fgemabhra8hzdrb8.azurecr.io
-
-      - name: push the image into  ACR
-        run: docker push streamflix:v1 streamflixcr-fgemabhra8hzdrb8.azurecr.io
-
       - name: Setup .NET
         uses: actions/setup-dotnet@v4   # installs the requested .NET SDK version available on the runner.
         with:
@@ -47,6 +38,16 @@ jobs:
       
       - name: Docker image build   # building the docker image
         run: docker build -t streamflix:v1 -f WebApplication1/WebApplication1/Dockerfile WebApplication1/WebApplication1
+
+
+      - name: Login to ACR
+        run: az acr login --name streamflixcr
+
+      - name: Tag Docker image
+        run: docker tag streamflix:v1 streamflixcr-fgemabhra8hzdrb8.azurecr.io
+
+      - name: push the image into  ACR
+        run: docker push streamflix:v1 streamflixcr-fgemabhra8hzdrb8.azurecr.io
 
       - name: Display GitHub IDs
         run: |

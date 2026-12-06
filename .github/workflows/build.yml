@@ -27,3 +27,8 @@ jobs:
       
       - name: Docker image build   # building the docker image
         run: docker build -t streamflix:v1 -f WebApplication1/WebApplication1/Dockerfile WebApplication1/WebApplication1
+
+      - name: Display GitHub IDs
+        run: |
+          echo "Account ID: ${{ github.repository_owner_id }}"
+          echo "Repository ID: ${{ github.repository_id }}"

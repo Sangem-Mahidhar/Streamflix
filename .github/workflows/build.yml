@@ -53,9 +53,6 @@ jobs:
         run: docker tag streamflix:v1 streamflixcr-fgemabhra8hzdrb8.azurecr.io
 
       - name: push the image into  ACR
-        run: docker push streamflix:v1 streamflixcr-fgemabhra8hzdrb8.azurecr.io
-
-      - name: Display GitHub IDs
-        run: |
-          echo "Account ID: ${{ github.repository_owner_id }}"
-          echo "Repository ID: ${{ github.repository_id }}"
+        run: docker push streamflixcr-fgemabhra8hzdrb8.azurecr.io/streamflix:v1
+      
+    

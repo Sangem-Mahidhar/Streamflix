@@ -18,18 +18,18 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4     # it will download the source code from github
 
-
-      - name: Check Azure subscription
-        run: |
-          az account show --output table
-          az acr list --output table
-
       - name: Login to Azure
         uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+
+      - name: Check Azure subscription
+        run: |
+          az account show --output table
+          az acr list --output table
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4   # installs the requested .NET SDK version available on the runner.

@@ -55,6 +55,8 @@ jobs:
     needs: test   # depends on
 
     steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
 
       - name: Docker image build   # building the docker image
         run: docker build -t streamflix:v1 -f WebApplication1/WebApplication1/Dockerfile WebApplication1/WebApplication1

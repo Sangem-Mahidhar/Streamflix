@@ -21,15 +21,9 @@ jobs:
       - name: Login to Azure
         uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-
-
-      - name: Check Azure subscription and registries
-        run: |
-          az account show --query id -o tsv
-          az acr list --query "[].{Name:name,LoginServer:loginServer,ResourceGroup:resourceGroup}" --output table
+          client-id: ${{ vars.CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          subscription-id: ${{ vars.SUB_ID }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4   # installs the requested .NET SDK version available on the runner.
@@ -47,12 +41,12 @@ jobs:
 
 
       - name: Login to ACR
-        run: az acr login --name streamflixcr
+        run: az acr login --name streamflixacr
 
       - name: Tag Docker image
-        run: docker tag streamflix:v1 streamflixcr-fgemabhra8hzdrb8.azurecr.io/streamflix:v1
+        run: docker tag streamflix:v1 streamflixacr-gcfgf9auftczajby.azurecr.io/streamflix:v1
 
       - name: push the image into  ACR
-        run: docker push streamflixcr-fgemabhra8hzdrb8.azurecr.io/streamflix:v1
+        run: docker push streamflixacr-gcfgf9auftczajby.azurecr.io/streamflix:v1
       
     

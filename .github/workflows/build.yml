@@ -2,12 +2,11 @@
 name: Streamflix Build
 
 on:
-  push:
+  push:           #workflow_dispatch:   # manually trigger (if we need to run manually the pipeline)
     branches:
       - main
 
-  #
-  workflow_dispatch:   # manually trigger
+ 
 
 permissions:
   id-token: write   # it will generate the token to communicate without storing the password in github
@@ -65,20 +64,47 @@ jobs:
       - name: Docker image build   # building the docker image
         run: docker build -t streamflix:v1 -f WebApplication1/WebApplication1/Dockerfile WebApplication1/WebApplication1
 
-      # - name: Login to Azure
-      #   uses: azure/login@v2
-      #   with:
-      #     client-id: ${{ vars.CLIENT_ID }}
-      #     tenant-id: ${{ vars.TENANT_ID }}
-      #     subscription-id: ${{ vars.SUB_ID }}
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          subscription-id: ${{ vars.SUB_ID }}
      
-      # - name: Login to ACR
-      #   run: az acr login --name streamflixacr
+      - name: Login to ACR
+        run: az acr login --name streamflixacr
 
-      # - name: Tag Docker image
-      #   run: docker tag streamflix:v1 streamflixacr-gcfgf9auftczajby.azurecr.io/streamflix:v1
+      - name: Tag Docker image
+        run: docker tag streamflix:v2 streamflixacr.azurecr.io/streamflix:v2
 
-      # - name: push the image into  ACR
-      #   run: docker push streamflixacr-gcfgf9auftczajby.azurecr.io/streamflix:v1
-      
-    
+      - name: push the image into  ACR
+        run: docker push streamflixacr.azurecr.io/streamflix:v2
+
+
+
+  deploy:
+    runs-on: ubuntu-latest     #runner (the whole application runs on this runner)
+    needs: release   # depends on
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: login to azure
+        uses: azure/login@v2
+        with:    
+          client-id: ${{ vars.CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          subscription-id: ${{ vars.SUB_ID }}
+
+      - name: set AKS connect
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: streamflix-rg
+          cluster-name: streamflix-cluster
+
+      - name: deploy to AKS
+        run: kubectl apply -f k8s/
+
+      - name: Check deployment status
+        run: kubectl get pods

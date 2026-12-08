@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment    # what type of resource we want to create.
+
+metadata:    #  metadata provides information about the Deployment.
+  name: streamflix-deployment   
+
+spec:   # how we want our Deployment to be configured (ex:how many Pods we want and which container image to use.)
+  replicas: 1   # how many pods we want
+
+  selector:  # Tells Kubernetes that we want to select particular Pods.
+    matchLabels:   # It will identify the pods belongs to streamflix
+      app: streamflix
+
+  template:     #  We are giving Kubernetes the instructions for creating a Streamflix Pod.
+    metadata:
+      labels:   #  When the Deployment creates a new Pod, Kubernetes assigns this label to it:
+        app: streamflix
+
+    spec:
+      containers:
+        - name: streamflix-container
+          image: streamflixacr.azurecr.io/streamflix:v2
+          ports:
+            - containerPort: 8080
+     

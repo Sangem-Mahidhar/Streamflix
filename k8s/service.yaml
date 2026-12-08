@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: streamflix-service
+
+spec:
+  type: LoadBalancer
+
+  selector:
+    app: streamflix
+
+  ports:
+   - port: 12   # users are opening the website from outside it will receive the traffic from this port
+     targetPort: 8080   # container port

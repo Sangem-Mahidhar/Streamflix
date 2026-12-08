@@ -62,7 +62,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Docker image build   # building the docker image
-        run: docker build -t streamflix:v1 -f WebApplication1/WebApplication1/Dockerfile WebApplication1/WebApplication1
+        run: docker build -t streamflix:v2 -f WebApplication1/WebApplication1/Dockerfile WebApplication1/WebApplication1
 
       - name: Login to Azure
         uses: azure/login@v2
@@ -81,7 +81,7 @@ jobs:
         run: docker push streamflixacr.azurecr.io/streamflix:v2
 
 
-
+# deploy stage==deploying the application into AKS
   deploy:
     runs-on: ubuntu-latest     #runner (the whole application runs on this runner)
     needs: release   # depends on

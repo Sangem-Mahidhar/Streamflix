@@ -6,11 +6,13 @@ on:
     branches:
       - main
 
+  workflow_dispatch:   # manually trigger
+
 permissions:
   id-token: write   # it will generate the token to communicate without storing the password in github
   contents: read     # GitHub Actions can read the files in our repository.
 
- # Build Stage 
+# Build Stage==Restore dependencies and compile the .NET application.
 jobs:
   build:
     runs-on: ubuntu-latest     #runner (the whole application runs on this runner)
@@ -32,7 +34,7 @@ jobs:
         
       
 
- # Test Stage
+# Test Stage==Run application tests.
   test:
     runs-on: ubuntu-latest     #runner (the whole application runs on this runner)
     needs: build   # depends on
@@ -49,7 +51,8 @@ jobs:
       - name: test
         run: dotnet test  WebApplication1/WebApplication1.slnx # checking whether the actual output matches the expected output.
     
-  # Release Stage
+ 
+# Release Stage==Build the Docker image and push it to ACR.
   release:
     runs-on: ubuntu-latest     #runner (the whole application runs on this runner)
     needs: test   # depends on

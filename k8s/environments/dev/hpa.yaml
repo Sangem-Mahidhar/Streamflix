@@ -1,0 +1,29 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+
+metadata:
+  name: streamflix-dev-hpa
+  namespace: dev
+
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: streamflix-deployment
+
+  minReplicas: 1
+  maxReplicas: 5
+
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+
+  # behavior:
+  # scaleUp:
+  #   stabilizationWindowSeconds: 0     # Here the pods will scale up without waiting for one second also.
+  # scaleDown:
+  #   stabilizationWindowSeconds: 300   # We don't want HPA to immediately remove Pods if traffic might increase again.it will wait for 300(5 min)

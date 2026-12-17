@@ -33,7 +33,7 @@ services:
 
 networks:
   streamflix-network:   # its just a compose name(we can use our own name but we need to declare that name in the services)
-    external: true
+    external: true    # external means existing network
     name: streamflix-network   # name of the network
 
 volumes:

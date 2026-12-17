@@ -1,3 +1,5 @@
+# This file tells .NET how to build your application and which dependencies it needs.
+
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>

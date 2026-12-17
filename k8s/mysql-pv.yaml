@@ -1,0 +1,18 @@
+# PV (PersistentVolume) is a Kubernetes resource that represents storage available for Pods to use.
+
+apiVersion: v1
+kind: PersistentVolume
+
+metadata:
+  name: mysql-pv 
+
+Spec:
+  capacity:
+    storage: 5Gi
+
+    accessModes:
+      - ReadWriteOnce   # under one working node the SQL pod will read and write the data
+
+    hostPath:
+      path: "mnt/data/sql"
+      type: DirectoryOrCreate  # if the folder(path) does not exist on the Worker Node, Kubernetes creates it.

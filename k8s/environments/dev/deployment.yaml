@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: streamflix-deployment
+  namespace: dev
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: streamflix
+
+  template:
+    metadata:
+      labels:
+        app: streamflix
+
+    spec:
+      containers:
+        - name: streamflix-container
+          image: streamflixacr.azurecr.io/streamflix:v2 
+
+          ports:
+            - containerPort: 8080
+
+          # CPU settings for the container                                        
+          resources:
+            requests:
+              cpu: "250m" # cpu requested by the container
+              memory: "256Mi"
+            limits:
+              cpu: "500m" # maximum cpu the container can use
+              memory: "512Mi"
+
+          # StartUp Probe: Startup Probe checks whether the application has finished starting, not just whether the container has started.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 6
+         
+          # Liveness probe: checks whether the application inside the running container is still working properly.
+          # ex: Container starts, but application is still starting
+          # ex: Application starts but later gets stuck or stops responding
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+
+            initialDelaySeconds: 10    # when the container starts the k8s will check the application after 10sec.
+            periodSeconds: 10          # Kubernetes performs a health check every 10 seconds.
+            timeoutSeconds: 2          # The application must respond within 2 seconds.Otherwise, that health check is considered failed.
+            failureThreshold: 3        # If 3 consecutive health checks fail, Kubernetes restarts the container.The old container is stopped and a creates a new container is started inside the same Pod using the same image.
+
+          # Readiness Probe: Is the application ready to receive user traffic ?
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3   # If 3 consecutive readiness checks fail, Kubernetes marks the Pod as Not Ready and stops sending new traffic to that Pod.
+
+          envFrom:
+            - configMapRef:
+                name: streamflix-dev-config
+
+          env:
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: streamflix-dev-secret
+                  key: MYSQL_PASSWORD 
+

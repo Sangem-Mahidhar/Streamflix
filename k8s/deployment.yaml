@@ -1,10 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment    # what type of resource we want to create.
 
-metadata:    #  metadata provides information about the Deployment.
+metadata:    #  Assigning a name to the Deployment.
   name: streamflix-deployment   
 
-spec:   # how we want our Deployment to be configured (ex:how many Pods we want and which container image to use.)
+spec:   # how we want our Deployment to be configured (ex:how many Pods we want)
   replicas: 1   # how many pods we want
 
   selector:  # Tells Kubernetes that we want to select particular Pods.
@@ -18,8 +18,21 @@ spec:   # how we want our Deployment to be configured (ex:how many Pods we want 
 
     spec:
       containers:
-        - name: streamflix-container
+        - name: streamflix-container   
           image: streamflixacr.azurecr.io/streamflix:v2
+          
+          envFrom:  # Fetches all key-value pairs from a ConfigMap or Secret
+            - configMapRef:  #  here it will fetch the values from config maps
+                name: streamflix-config
+          
+          # here we are adding mysql is to connect our streamflix application to database
+          env: # Fetches a specific key from a ConfigMap or Secret
+           - name: MYSQL_PASSWORD
+             valueFrom:  # here it will fetch the values from secret
+                secretKeyRef:
+                  name: streamflix-secret
+                  key: MYSQL_PASSWORD
+                    
           ports:
             - containerPort: 8080
      

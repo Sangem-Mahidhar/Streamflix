@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: streamflix-dev-config
+  namespace: dev
+
+data:
+  DATABASE_SERVER: mysql-dev-service
+  DATABASE_PORT: 3306
+  DATABASE_NAME: Streamflixdb
+  MYSQL_USERNAME: mahi

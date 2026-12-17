@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: streamflix-dev-service
+  namespace: dev
+
+spec:
+  type: LoadBalancer
+
+  selector:
+      app: streamflix
+
+  ports:
+    - port: 12  # the Service receives traffic on port 12.
+      targetPort: 8080  # the Service forwards traffic to the application container's port 8080.

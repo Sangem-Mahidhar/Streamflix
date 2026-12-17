@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: mysql-dev-deployment
+  namespace: dev
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: mysql
+
+  template:
+    metadata:
+      labels:
+        app: mysql
+
+    spec:
+      containers:
+        - name: mysql  # container name
+          image: mysql:8.4
+
+          env:   # Refer Readme.md file
+            - name: MYSQL_ROOT_PASSWORD  # here MYSQL_ROOT_PASSWORD is an default name
+              valueFrom:
+                secretKeyRef:
+                  name: streamflix-dev-secret
+                  key: MYSQL_PASSWORD
+
+            - name: MYSQL_DATABASE
+              value: streamflixdb
+          
+          ports:
+            - containerPort: 3306
+
+
+          # CPU and memory settings for MySQL container
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+
+          # Startup Probe
+          startupProbe:
+            exec:
+              command:
+                - mysqladmin
+                - ping
+            periodSeconds: 10
+            failureThreshold: 30
+
+          # Liveness Probe
+          livenessProbe:
+            exec:
+              command:
+                - mysqladmin
+                - ping
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # Readiness Probe
+          readinessProbe:
+            exec:
+              command:
+                - mysqladmin
+                - ping
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: mysql-storage
+              mountPath: /var/lib/mysql   # we are mounting the volume at these location
+          volumes:
+            - name: mysql-storage     # in this section we are assigning the storage to the volume mounts 
+              persistentVolumeClaim:
+                claimName: streamflix-dev-pvc

@@ -1,0 +1,15 @@
+apiVersion: v1   # tells Kubernetes which API version to use to understand the YAML file.
+kind: ConfigMap
+
+metadata:
+  name: streamflix-config
+
+data:
+  APP_NAME: "Streamflix"
+  ENVIRONMENT: "Development"
+  LOG_LEVEL: "Information"           # it will collect  the logs only what we required
+  DATABASE_PORT: "3306"
+  DATABASE_NAME: "StreamflixDB"
+  DATABASE_SERVER: "mysql-service"
+  MYSQL_USERNAME: "root"
+  

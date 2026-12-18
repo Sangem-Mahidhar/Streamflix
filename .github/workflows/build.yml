@@ -94,7 +94,7 @@ jobs:
         with:
           image-ref: 'streamflix:v2'
           format: 'template'
-          template: '@/contrib/html.tpl'
+          template: '@html.tpl'
           output: 'trivy-report.html'
           exit-code: '1'
           severity: 'CRITICAL,HIGH'

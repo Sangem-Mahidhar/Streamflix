@@ -1,0 +1,16 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+
+metadata:
+  name: storage-managed-disk
+
+provisioner: disk.csi.azure.com  # provider
+
+parameters:
+  skuName: StandardSSD_LRS
+  
+reclaimPolicy: Retain
+
+volumeBindingMode: WaitForFirstConsumer #it will create the disk in pods availability zone
+
+allowVolumeExpansion: true #we can expand the storage 

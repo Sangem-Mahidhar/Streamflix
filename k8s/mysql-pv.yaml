@@ -6,13 +6,16 @@ kind: PersistentVolume
 metadata:
   name: mysql-pv 
 
-Spec:
+spec:
   capacity:
     storage: 5Gi
 
-    accessModes:
+  accessModes:
       - ReadWriteOnce   # under one working node the SQL pod will read and write the data
 
-    hostPath:
-      path: "mnt/data/sql"
-      type: DirectoryOrCreate  # if the folder(path) does not exist on the Worker Node, Kubernetes creates it.
+  persistentVolumeReclaimPolicy: Retain
+
+  csi:
+    driver: disk.csi.azure.com
+    volumeHandle: /subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RESOURCE_GROUP>/providers/Microsoft.Compute/disks/<DISK_NAME>
+    fsType: ext4

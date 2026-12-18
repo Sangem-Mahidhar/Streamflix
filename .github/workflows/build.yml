@@ -8,7 +8,7 @@ on:
  
 permissions:
   id-token: write   # it will generate the token to communicate without storing the password in github
-  contents: read     # GitHub Actions can read the files in our repository.
+  contents: read     # The checkout step needs this permission to download your source code.
 
 # Build Stage==Restore dependencies and compile the .NET application.
 jobs:
@@ -55,51 +55,56 @@ jobs:
         
       
 
-# # Test Stage==Run application tests.
-#   test:
-#     runs-on: ubuntu-latest     #runner (the whole application runs on this runner)
-#     needs: build   # depends on
+# Test Stage==Run application tests.
+  test:
+    runs-on: ubuntu-latest     #runner (the whole application runs on this runner)
+    needs: build   # depends on
 
-#     steps:
-#       - name: Checkout source code
-#         uses: actions/checkout@v7     # it will download the source code from github
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7     # it will download the source code from github
 
-#       - name: Setup .NET
-#         uses: actions/setup-dotnet@v6   # installs the requested .NET SDK version available on the runner.
-#         with:
-#           dotnet-version: '10.0.x'
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6   # installs the requested .NET SDK version available on the runner.
+        with:
+          dotnet-version: '10.0.x'
   
-#       - name: test
-#         run: dotnet test  WebApplication1/WebApplication1.slnx # checking whether the actual output matches the expected output.
+      - name: test
+        run: dotnet test  WebApplication1/WebApplication1.slnx # checking whether the actual output matches the expected output.
     
  
-# # Release Stage==Build the Docker image and push it to ACR.
-#   release:
-#     runs-on: ubuntu-latest     #runner (the whole application runs on this runner)
-#     needs: test   # depends on
+# Release Stage==Build the Docker image and push it to ACR.
+  release:
+    runs-on: ubuntu-latest     #runner (the whole application runs on this runner)
+    needs: test   # depends on
 
-#     steps:
-#       - name: Checkout source code
-#         uses: actions/checkout@v7
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
 
-#       - name: Docker image build   # building the docker image
-#         run: docker build -t streamflix:v2 -f WebApplication1/WebApplication1/Dockerfile WebApplication1/WebApplication1
+      - name: Docker image build   # building the docker image
+        run: docker build -t streamflix:v2 -f WebApplication1/WebApplication1/Dockerfile WebApplication1/WebApplication1
 
-#       - name: Login to Azure
-#         uses: azure/login@v2
-#         with:
-#           client-id: ${{ vars.CLIENT_ID }}
-#           tenant-id: ${{ vars.TENANT_ID }}
-#           subscription-id: ${{ vars.SUB_ID }}
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'streamflix:v2'
+          format: 'table'
+          exit-code: '1'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          subscription-id: ${{ vars.SUB_ID }}
      
-#       - name: Login to ACR
-#         run: az acr login --name streamflixacr
+      - name: Login to ACR
+        run: az acr login --name sqregistrynew
 
-#       - name: Tag Docker image
-#         run: docker tag streamflix:v2 streamflixacr.azurecr.io/streamflix:v2
-
-#       - name: push the image into  ACR
-#         run: docker push streamflixacr.azurecr.io/streamflix:v2
+      - name: push the image into  ACR
+        run: docker push sqregistrynew-f6bhhhhycebdgjfz.azurecr.io/streamflix:v2
 
 
 # # deploy stage==deploying the application into AKS

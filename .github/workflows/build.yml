@@ -89,9 +89,18 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: 'streamflix:v2'
-          format: 'table'
+          format: 'template'
+          template: '@/contrib/html.tpl'
+          output: 'trivy-report.html'
           exit-code: '1'
           severity: 'CRITICAL,HIGH'
+
+      - name: Upload Trivy HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-html-report
+          path: trivy-report.html
 
       - name: Login to Azure
         uses: azure/login@v2
@@ -102,6 +111,9 @@ jobs:
         
       - name: Login to ACR
         run: az acr login --name sqregistrynew --resource-group sqrg
+
+      - name: Tag Docker image
+        run: docker tag streamflix:v2 sqregistrynew-f6bhhhhycebdgjfz.azurecr.io/streamflix:v2
 
       - name: push the image into  ACR
         run: docker push sqregistrynew-f6bhhhhycebdgjfz.azurecr.io/streamflix:v2

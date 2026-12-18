@@ -99,15 +99,9 @@ jobs:
           client-id: ${{ vars.CLIENT_ID }}
           tenant-id: ${{ vars.TENANT_ID }}
           subscription-id: ${{ vars.SUB_ID }}
-
-      - name: Check Azure account
-        run: az account show
-          
-      - name: List ACR registries
-        run: az acr list --query "[].{Name:name, ResourceGroup:resourceGroup}" -o table  
-     
+        
       - name: Login to ACR
-        run: az acr login --name sqregistrynew
+        run: az acr login --name sqregistrynew --resource-group sqrg
 
       - name: push the image into  ACR
         run: docker push sqregistrynew-f6bhhhhycebdgjfz.azurecr.io/streamflix:v2

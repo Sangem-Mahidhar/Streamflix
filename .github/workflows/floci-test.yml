@@ -10,4 +10,4 @@ jobs:
     steps:
       - name: Check Floci Kubernetes
         run: kubectl --kubeconfig "C:\floci-k3s.yaml" get nodes
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass {0}

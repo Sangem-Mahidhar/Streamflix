@@ -7,7 +7,6 @@ on:
       - floci-test
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:
@@ -21,9 +20,10 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-  # STAGE 3: BUILD APPLICATION
+
+  # STAGE 2: BUILD APPLICATION
   build:
-    name: Stage 3 - Build Application
+    name: Stage 2 - Build Application
     runs-on: self-hosted
     needs: checkout
 
@@ -32,20 +32,40 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
+        shell: powershell
+        run: |
+          $installDir = "C:\dotnet"
+
+          New-Item -ItemType Directory -Force -Path $installDir
+
+          Invoke-WebRequest `
+            https://dot.net/v1/dotnet-install.ps1 `
+            -OutFile "$env:TEMP\dotnet-install.ps1"
+
+          & "$env:TEMP\dotnet-install.ps1" `
+            -Channel 10.0 `
+            -InstallDir $installDir
+
+          "DOTNET_ROOT=$installDir" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "$installDir" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+          $env:DOTNET_ROOT = $installDir
+          $env:PATH = "$installDir;$env:PATH"
+
+          dotnet --version
 
       - name: Restore dependencies
+        shell: powershell
         run: dotnet restore WebApplication1/WebApplication1/WebApplication1.csproj
 
       - name: Build application
+        shell: powershell
         run: dotnet build WebApplication1/WebApplication1/WebApplication1.csproj --configuration Release --no-restore
 
 
-  # STAGE 4: BUILD DOCKER IMAGE
+  # STAGE 3: BUILD DOCKER IMAGE
   docker-build:
-    name: Stage 4 - Docker Build
+    name: Stage 3 - Docker Build
     runs-on: self-hosted
     needs: build
 
@@ -56,17 +76,15 @@ jobs:
       - name: Build Docker image
         shell: powershell
         run: |
-            $registry = "${{ vars.FLOCI_REGISTRY_HOST }}"
-            
-            docker build `
-                -t streamflix:${{ github.sha }} `
-                -f WebApplication1/WebApplication1/Dockerfile `
-                WebApplication1/WebApplication1
+          docker build `
+            -t streamflix:${{ github.sha }} `
+            -f WebApplication1/WebApplication1/Dockerfile `
+            WebApplication1/WebApplication1
 
 
-  # STAGE 5: PUSH IMAGE TO FLOCI ACR
+  # STAGE 4: PUSH IMAGE TO FLOCI ACR
   acr-push:
-    name: Stage 5 - Push to Floci ACR
+    name: Stage 4 - Push to Floci ACR
     runs-on: self-hosted
     needs: docker-build
 
@@ -74,16 +92,26 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      - name: Tag Docker image
+        shell: powershell
+        run: |
+          $registry = "${{ vars.FLOCI_REGISTRY_HOST }}"
+
+          docker tag `
+            streamflix:${{ github.sha }} `
+            "$registry/streamflix:${{ github.sha }}"
+
       - name: Push Docker image to Floci ACR
         shell: powershell
         run: |
           $registry = "${{ vars.FLOCI_REGISTRY_HOST }}"
+
           docker push "$registry/streamflix:${{ github.sha }}"
 
 
-  # STAGE 6: DEPLOY TO FLOCI AKS
+  # STAGE 5: DEPLOY TO FLOCI AKS
   deploy:
-    name: Stage 6 - Deploy to Floci AKS
+    name: Stage 5 - Deploy to Floci AKS
     runs-on: self-hosted
     needs: acr-push
 

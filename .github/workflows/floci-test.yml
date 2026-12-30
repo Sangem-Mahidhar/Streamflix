@@ -1,7 +1,9 @@
 name: Floci Connection Test
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - floci-test
 
 jobs:
   test-floci:

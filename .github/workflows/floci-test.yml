@@ -1,0 +1,13 @@
+name: Floci Connection Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-floci:
+    runs-on: self-hosted
+
+    steps:
+      - name: Check Floci Kubernetes
+        run: kubectl --kubeconfig "C:\floci-k3s.yaml" get nodes
+        shell: powershell

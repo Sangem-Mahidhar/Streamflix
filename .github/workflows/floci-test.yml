@@ -9,5 +9,5 @@ jobs:
 
     steps:
       - name: Check Floci Kubernetes
-        run: kubectl --kubeconfig "C:\floci-k3s.yaml" get nodes
+        run: '& "C:\Users\Srivedi\AppData\Local\Programs\DockerDesktop\resources\bin\kubectl.exe" --kubeconfig "C:\floci-k3s.yaml" get nodes'
         shell: powershell -ExecutionPolicy Bypass {0}

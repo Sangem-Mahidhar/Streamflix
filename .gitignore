@@ -11,3 +11,13 @@
 
 # Logs
 *.log
+
+actions-runner/
+terraform/.terraform/
+
+# Local certificates
+*.crt
+
+# Terraform state files
+*.tfstate
+*.tfstate.*

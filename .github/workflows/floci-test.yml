@@ -1,15 +1,130 @@
-name: Floci Connection Test
+
+name: Streamflix Floci CI-CD
 
 on:
   push:
     branches:
       - floci-test
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
-  test-floci:
+
+  # STAGE 1: CHECKOUT SOURCE CODE
+  checkout:
+    name: Stage 1 - Checkout
     runs-on: self-hosted
 
     steps:
-      - name: Check Floci Kubernetes
-        run: '& "C:\tools\kubectl.exe" --kubeconfig "C:\floci-k3s.yaml" get nodes'
-        shell: powershell -ExecutionPolicy Bypass {0}
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+
+  # STAGE 2: AZURE AUTHENTICATION
+  azure-login:
+    name: Stage 2 - Azure Authentication
+    runs-on: self-hosted
+    needs: checkout
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          subscription-id: ${{ vars.SUBSCRIPTION_ID }}
+
+
+  # STAGE 3: BUILD APPLICATION
+  build:
+    name: Stage 3 - Build Application
+    runs-on: self-hosted
+    needs: azure-login
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore WebApplication1/WebApplication1/WebApplication1.csproj
+
+      - name: Build application
+        run: dotnet build WebApplication1/WebApplication1/WebApplication1.csproj --configuration Release --no-restore
+
+
+  # STAGE 4: BUILD DOCKER IMAGE
+  docker-build:
+    name: Stage 4 - Docker Build
+    runs-on: self-hosted
+    needs: build
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        shell: powershell
+        run: |
+            $registry = "${{ vars.FLOCI_REGISTRY_HOST }}"
+            
+            docker build `
+                -t streamflix:${{ github.sha }} `
+                -f WebApplication1/WebApplication1/Dockerfile `
+                WebApplication1/WebApplication1
+
+
+  # STAGE 5: PUSH IMAGE TO FLOCI ACR
+  acr-push:
+    name: Stage 5 - Push to Floci ACR
+    runs-on: self-hosted
+    needs: docker-build
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Push Docker image to Floci ACR
+        shell: powershell
+        run: |
+          $registry = "${{ vars.FLOCI_REGISTRY_HOST }}"
+          docker push "$registry/streamflix:${{ github.sha }}"
+
+
+  # STAGE 6: DEPLOY TO FLOCI AKS
+  deploy:
+    name: Stage 6 - Deploy to Floci AKS
+    runs-on: self-hosted
+    needs: acr-push
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Configure Floci Kubernetes
+        shell: powershell
+        run: |
+          $env:KUBECONFIG = "C:\floci-k3s.yaml"
+          kubectl config current-context
+
+      - name: Deploy Streamflix using Helm
+        shell: powershell
+        run: |
+          $env:KUBECONFIG = "C:\floci-k3s.yaml"
+
+          helm upgrade --install streamflix-dev `
+            ./helm/streamflix `
+            --namespace dev `
+            --create-namespace `
+            -f ./helm/streamflix/environments/dev.yaml `
+            --set image.repository="${{ vars.FLOCI_REGISTRY_HOST }}/streamflix" `
+            --set image.tag="${{ github.sha }}"

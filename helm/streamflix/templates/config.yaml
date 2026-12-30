@@ -1,0 +1,15 @@
+# Kubernetes API version
+apiVersion: v1
+kind: ConfigMap
+
+# ConfigMap details
+metadata:
+  name: {{ .Values.configMap.name }}
+
+# Configuration values
+# quote: Adds double quotation marks around values
+data:
+  DATABASE_SERVER: {{ .Values.database.server | quote }}
+  DATABASE_PORT: {{ .Values.database.port | quote }}
+  DATABASE_NAME: {{ .Values.database.name | quote }}
+  MYSQL_USERNAME: {{ .Values.database.username | quote }}

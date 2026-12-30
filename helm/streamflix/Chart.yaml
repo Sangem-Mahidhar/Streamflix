@@ -1,0 +1,17 @@
+apiVersion: v2  
+# Helm chart format version
+
+name: streamflix
+# Name of our Helm chart
+
+description: Helm chart for Streamflix application
+# Description of our Helm chart
+
+type: application
+# This chart deploys Kubernetes resources
+
+version: 1.0.0
+# Version of the Helm chart
+
+appVersion: "10.0.12"
+# Version of our Streamflix application...to application version is shown in the WebApplication1.csproj

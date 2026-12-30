@@ -1,0 +1,67 @@
+
+# Number of Streamflix application Pods
+deployment:
+  name: streamflix-deployment
+  replicaCount: 2
+
+# Docker image details
+app:
+  image: streamflix
+  tag: v2
+
+# Container port
+containerPort: 
+  port: 8080
+
+# ConfigMap details
+configMap:
+  name: streamflix-config
+
+# Secret details
+secret:
+  name: streamflix-secret
+
+# Kubernetes Service details
+service:
+  name: streamflix-service
+  type: LoadBalancer
+  port: 80
+  containerPort: 8080
+
+# mysql pod details
+mysqlname:
+  name: mysql-pod
+
+mysql:
+  replicaCount: 1
+
+sqlimage:
+  image: mysql
+  tag: 8.4
+
+sqlports:
+  containerPort: 3306
+
+# Database configuration
+database:
+  server: mysql-service
+  port: 3306
+  name: Streamflixdb
+  username: mahi
+  password: "1234"
+
+# pvc details  
+pvc:
+  name: sql-pvc
+
+
+sqlservice:
+  name: mysql-service
+  type: ClusterIP
+  port: 12
+  containerPort: 3306
+
+# sql-backup-pvc
+backup:
+  name: streamflix-backup-pvc
+

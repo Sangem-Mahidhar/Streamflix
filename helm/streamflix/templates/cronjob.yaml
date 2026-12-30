@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: CronJob
+
+metadata:
+  name: sql-backup-cronjob
+
+spec:
+  schedule: " 35 12 * * * "
+
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+
+      template:
+        spec:
+          containers:
+            - name: mysql-backup
+              image: mysql:8.4
+              command:
+                - sh
+                - -c
+                - mysqldump -h {{ .Values.sqlservice.name }} -P {{ .Values.sqlservice.port }} -u root -p1234 {{ .Values.database.name }} > /backup/streamflix.sql
+
+              volumeMounts:
+                - name: backup-storage
+                  mountPath: /backup
+
+          volumes:
+            - name: backup-storage
+              persistentVolumeClaim:
+                claimName: {{ .Values.backup.name }}
+
+          restartPolicy: Never

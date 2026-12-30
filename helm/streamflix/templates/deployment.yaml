@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+
+# Deployment details
+metadata:
+  name: {{ .Values.deployment.name }}
+
+# Deployment configuration
+spec:
+  replicas: {{ .Values.deployment.replicaCount }}
+
+  # Selects Pods with this label
+  selector:
+    matchLabels:
+      app: streamflix
+
+  # Pod configuration
+  template:
+    metadata:
+      labels:
+        app: streamflix
+
+    spec:
+      containers:
+        - name: streamflix-container
+          image: {{ .Values.app.image }}:{{ .Values.app.tag }}
+          
+          ports:
+            - containerPort: {{ .Values.containerPort.port }}
+
+          envFrom:
+          - configMapRef:
+              name: {{ .Values.configMap.name }}
+
+          env:
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secret.name }}
+                  key: MYSQL_PASSWORD

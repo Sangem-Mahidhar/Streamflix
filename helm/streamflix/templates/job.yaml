@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: sql-job
+
+spec:
+  template:
+    spec:
+      containers:
+        - name: mysql-backup
+          image: mysql:8.4
+
+          command:
+            - sh
+            - -c
+            - mysqldump -h {{ .Values.sqlservice.name }} -P {{ .Values.sqlservice.port }} -u root -p1234 {{ .Values.database.name }} > /backup/streamflix.sql
+
+          volumeMounts:
+            - name: backup-storage
+              mountPath: /backup
+
+      volumes:
+        - name: backup-storage
+          persistentVolumeClaim:
+            claimName: {{ .Values.backup.name }}
+      
+      restartPolicy: Never  # tells Kubernetes not to restart the container in the same Pod.
+
+  backoffLimit: 3  # tells the Job it can create another Pod to retry the task.

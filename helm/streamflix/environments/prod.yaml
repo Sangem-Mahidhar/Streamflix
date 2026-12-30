@@ -1,0 +1,41 @@
+# Number of Streamflix application Pods
+deployment:
+  name: streamflix-deployment-prod
+  replicaCount: 1
+
+# Docker image details
+app:
+  image: streamflix
+  tag: v2
+
+# Container port
+containerPort: 
+  port: 8080
+
+# Kubernetes Service details
+service:
+  name: streamflix-service-prod
+  type: LoadBalancer
+  port: 80
+
+configMap:
+  name: streamflix-config-prod
+
+secret:
+  name: streamflix-secret-prod
+
+mysqlname:
+  name: mysql-pod-prod
+
+mysql:
+  replicaCount: 1
+
+sqlservice:
+  name: mysql-service-prod
+  port: 12
+
+database:
+  name: Streamflixdb-prod
+
+backup:
+  name: streamflix-backup-pvc-prod

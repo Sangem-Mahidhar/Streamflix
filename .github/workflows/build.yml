@@ -1,10 +1,10 @@
 
 name: Streamflix Build
 
-on:
-  push:           #workflow_dispatch:   # manually trigger (if we need to run manually the pipeline)
-    branches:
-      - main
+# on:
+#   push:           #workflow_dispatch:   # manually trigger (if we need to run manually the pipeline)
+#     branches:
+#       - main
  
 permissions:
   id-token: write   # it will generate the token to communicate without storing the password in github

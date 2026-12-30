@@ -21,30 +21,11 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-
-  # STAGE 2: AZURE AUTHENTICATION
-  azure-login:
-    name: Stage 2 - Azure Authentication
-    runs-on: self-hosted
-    needs: checkout
-
-    steps:
-      - name: Checkout source code
-        uses: actions/checkout@v4
-
-      - name: Login to Azure using OIDC
-        uses: azure/login@v2
-        with:
-          client-id: ${{ vars.CLIENT_ID }}
-          tenant-id: ${{ vars.TENANT_ID }}
-          subscription-id: ${{ vars.SUBSCRIPTION_ID }}
-
-
   # STAGE 3: BUILD APPLICATION
   build:
     name: Stage 3 - Build Application
     runs-on: self-hosted
-    needs: azure-login
+    needs: checkout
 
     steps:
       - name: Checkout source code
